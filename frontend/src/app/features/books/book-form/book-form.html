@@ -1,0 +1,98 @@
+<div class="book-form-dialog">
+  <h2 mat-dialog-title>
+    {{ isEdit ? 'Modifier le livre' : 'Ajouter un livre' }}
+  </h2>
+
+  <mat-dialog-content>
+    <form [formGroup]="bookForm" class="form-container">
+      <mat-form-field appearance="outline" class="modern-input">
+        <mat-label>Titre</mat-label>
+        <input matInput formControlName="title" required>
+        <mat-icon matPrefix>menu_book</mat-icon>
+        @if (bookForm.get('title')?.hasError('required') && bookForm.get('title')?.touched) {
+          <mat-error>Le titre est requis</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="modern-input">
+        <mat-label>ISBN</mat-label>
+        <input matInput formControlName="isbn" required>
+        <mat-icon matPrefix>qr_code</mat-icon>
+        @if (bookForm.get('isbn')?.hasError('required') && bookForm.get('isbn')?.touched) {
+          <mat-error>L'ISBN est requis</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="modern-input">
+        <mat-label>Auteur</mat-label>
+        <mat-select formControlName="author_id" required>
+          <mat-option value="">Sélectionner un auteur</mat-option>
+          @for (author of authors(); track author.id) {
+            <mat-option [value]="author.id">{{ author.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-icon matPrefix>person</mat-icon>
+        @if (bookForm.get('author_id')?.hasError('required') && bookForm.get('author_id')?.touched) {
+          <mat-error>L'auteur est requis</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="modern-input">
+        <mat-label>Date de publication</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="published_date" required>
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+        <mat-icon matPrefix>calendar_today</mat-icon>
+        @if (bookForm.get('published_date')?.hasError('required') && bookForm.get('published_date')?.touched) {
+          <mat-error>La date de publication est requise</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="modern-input">
+        <mat-label>Genre</mat-label>
+        <input matInput formControlName="genre" placeholder="Ex: Roman, Science-fiction, etc.">
+        <mat-icon matPrefix>category</mat-icon>
+      </mat-form-field>
+
+      <div class="stock-fields">
+        <mat-form-field appearance="outline" class="modern-input">
+          <mat-label>Stock total</mat-label>
+          <input matInput type="number" formControlName="total_stock" required min="1">
+          <mat-icon matPrefix>inventory</mat-icon>
+          @if (bookForm.get('total_stock')?.hasError('required') && bookForm.get('total_stock')?.touched) {
+            <mat-error>Le stock total est requis</mat-error>
+          }
+          @if (bookForm.get('total_stock')?.hasError('min') && bookForm.get('total_stock')?.touched) {
+            <mat-error>Le stock doit être au moins de 1</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="modern-input">
+          <mat-label>Stock disponible</mat-label>
+          <input matInput type="number" formControlName="available_stock" required min="0">
+          <mat-icon matPrefix>check_circle</mat-icon>
+          @if (bookForm.get('available_stock')?.hasError('required') && bookForm.get('available_stock')?.touched) {
+            <mat-error>Le stock disponible est requis</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()" [disabled]="isLoading">Annuler</button>
+    <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="isLoading || bookForm.invalid" class="btn-modern">
+      @if (isLoading) {
+        <ng-container>
+          <mat-spinner diameter="20" class="button-spinner"></mat-spinner>
+          <span>{{ isEdit ? 'Modification...' : 'Création...' }}</span>
+        </ng-container>
+      } @else {
+        <ng-container>
+          <mat-icon>{{ isEdit ? 'save' : 'add' }}</mat-icon>
+          <span>{{ isEdit ? 'Modifier' : 'Créer' }}</span>
+        </ng-container>
+      }
+    </button>
+  </mat-dialog-actions>
+</div>

@@ -1,0 +1,169 @@
+<div class="loan-list-container fade-in">
+  <div class="page-header">
+    <h1>📖 Emprunts</h1>
+    <p class="subtitle">Gestion des emprunts et retours</p>
+  </div>
+
+  <mat-tab-group (selectedTabChange)="onTabChange($event)" class="loans-tabs">
+    <mat-tab label="Actifs">
+      @if (isLoading()) {
+        <div class="loading-container">
+          <mat-spinner></mat-spinner>
+        </div>
+      } @else {
+        <mat-card class="loans-card modern-card">
+          <mat-card-content>
+            @if (activeLoans().length > 0) {
+              <div class="loans-list">
+                @for (loan of activeLoans(); track loan.id) {
+                  <div class="loan-item">
+                    <div class="loan-book">
+                      <mat-icon class="book-icon">menu_book</mat-icon>
+                      <div>
+                        <h4>{{ loan.book?.title }}</h4>
+                        <p>{{ loan.book?.author?.name }}</p>
+                      </div>
+                    </div>
+                    <div class="loan-user">
+                      <mat-icon>person</mat-icon>
+                      <span>{{ loan.user?.name }}</span>
+                    </div>
+                    <div class="loan-dates">
+                      <div class="date-item">
+                        <mat-icon>event</mat-icon>
+                        <div>
+                          <span class="date-label">Emprunté le</span>
+                          <span class="date-value">{{ loan.borrowed_at | date:'dd/MM/yyyy' }}</span>
+                        </div>
+                      </div>
+                      <div class="date-item">
+                        <mat-icon>schedule</mat-icon>
+                        <div>
+                          <span class="date-label">Retour prévu</span>
+                          <span class="date-value">{{ loan.due_at | date:'dd/MM/yyyy' }}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="loan-actions">
+                      <button mat-raised-button color="primary" (click)="returnLoan(loan)">
+                        <mat-icon>check</mat-icon>
+                        <span>Retourner</span>
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="empty-state">
+                <mat-icon>check_circle</mat-icon>
+                <p>Aucun emprunt actif</p>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      }
+    </mat-tab>
+
+    <mat-tab label="Retournés">
+      @if (isLoading()) {
+        <div class="loading-container">
+          <mat-spinner></mat-spinner>
+        </div>
+      } @else {
+        <mat-card class="loans-card modern-card">
+          <mat-card-content>
+            @if (returnedLoans().length > 0) {
+              <div class="loans-list">
+                @for (loan of returnedLoans(); track loan.id) {
+                  <div class="loan-item returned">
+                    <div class="loan-book">
+                      <mat-icon class="book-icon">menu_book</mat-icon>
+                      <div>
+                        <h4>{{ loan.book?.title }}</h4>
+                        <p>{{ loan.book?.author?.name }}</p>
+                      </div>
+                    </div>
+                    <div class="loan-user">
+                      <mat-icon>person</mat-icon>
+                      <span>{{ loan.user?.name }}</span>
+                    </div>
+                    <div class="loan-dates">
+                      <div class="date-item">
+                        <span class="date-label">Retourné le</span>
+                        <span class="date-value">{{ loan.returned_at | date:'dd/MM/yyyy' }}</span>
+                      </div>
+                      @if (loan.penalty_amount > 0) {
+                        <div class="penalty-info">
+                          <mat-icon>attach_money</mat-icon>
+                          <span class="penalty-amount">{{ loan.penalty_amount }}€</span>
+                          @if (!loan.penalty_paid) {
+                            <span class="penalty-unpaid">Non payé</span>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="empty-state">
+                <mat-icon>history</mat-icon>
+                <p>Aucun emprunt retourné</p>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      }
+    </mat-tab>
+
+    <mat-tab label="En retard">
+      @if (isLoading()) {
+        <div class="loading-container">
+          <mat-spinner></mat-spinner>
+        </div>
+      } @else {
+        <mat-card class="loans-card modern-card">
+          <mat-card-content>
+            @if (overdueLoans().length > 0) {
+              <div class="loans-list">
+                @for (loan of overdueLoans(); track loan.id) {
+                  <div class="loan-item overdue">
+                    <div class="loan-book">
+                      <mat-icon class="book-icon">menu_book</mat-icon>
+                      <div>
+                        <h4>{{ loan.book?.title }}</h4>
+                        <p>{{ loan.book?.author?.name }}</p>
+                      </div>
+                    </div>
+                    <div class="loan-user">
+                      <mat-icon>person</mat-icon>
+                      <span>{{ loan.user?.name }}</span>
+                    </div>
+                    <div class="loan-overdue-alert">
+                      <mat-icon class="warning-icon">warning</mat-icon>
+                      <div>
+                        <span class="overdue-days">{{ loan.days_overdue }} jours de retard</span>
+                        <span class="overdue-date">Échéance: {{ loan.due_at | date:'dd/MM/yyyy' }}</span>
+                      </div>
+                    </div>
+                    <div class="loan-actions">
+                      <button mat-raised-button color="primary" (click)="returnLoan(loan)">
+                        <mat-icon>check</mat-icon>
+                        <span>Retourner</span>
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="empty-state">
+                <mat-icon>check_circle</mat-icon>
+                <p>Aucun emprunt en retard</p>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      }
+    </mat-tab>
+  </mat-tab-group>
+</div>
