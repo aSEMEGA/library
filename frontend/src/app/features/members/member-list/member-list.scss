@@ -2,6 +2,10 @@
   padding: 2rem;
   max-width: 1400px;
   margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .page-header {
@@ -98,9 +102,34 @@
 @media (max-width: 768px) {
   .member-list-container {
     padding: 1rem;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .page-header {
+    h1 {
+      font-size: 2rem;
+    }
+  }
+
+  .members-card {
+    overflow-x: auto;
   }
 
   .members-table {
     font-size: 0.875rem;
+    min-width: 600px;
+  }
+}
+
+@media (max-width: 480px) {
+  .member-list-container {
+    padding: 0.75rem;
+  }
+
+  .page-header {
+    h1 {
+      font-size: 1.75rem;
+    }
   }
 }

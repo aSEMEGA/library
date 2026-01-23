@@ -2,6 +2,10 @@
   padding: 2rem;
   max-width: 1400px;
   margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .dashboard-header {
@@ -328,6 +332,14 @@
 @media (max-width: 768px) {
   .dashboard-container {
     padding: 1rem;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .dashboard-header {
+    h1 {
+      font-size: 2rem;
+    }
   }
 
   .stats-grid {
@@ -340,5 +352,17 @@
 
   .actions-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-container {
+    padding: 0.75rem;
+  }
+
+  .dashboard-header {
+    h1 {
+      font-size: 1.75rem;
+    }
   }
 }

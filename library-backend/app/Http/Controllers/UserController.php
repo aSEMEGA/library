@@ -16,7 +16,8 @@ class UserController extends Controller
     public function login(LoginRequest $request)
     {
         if (Auth::attempt($request->all('email', 'password'))) {
-            $user = auth()->user();
+            /** @var User $user */
+            $user = Auth::user();
             $token = $user->createToken('AUTH', [$user->role])->plainTextToken;
 
             return respondSuccess("Login successful", [
@@ -70,7 +71,7 @@ class UserController extends Controller
      */
     public function update(UpdateUserRequest $request, User $user)
     {
-        if (auth()->user()->role === UserRole::ADMIN || auth()->user()->id === $user->id) {
+        if (Auth::user()->role === UserRole::ADMIN || Auth::user()->id === $user->id) {
             $user->update($request->all());
 
             return respondSuccess("User successfully updated", $user);
