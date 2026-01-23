@@ -1,0 +1,89 @@
+@if (isLoading()) {
+  <div class="loading-container">
+    <mat-spinner></mat-spinner>
+  </div>
+} @else if (!author()) {
+  <div class="empty-state">
+    <mat-icon>person_off</mat-icon>
+    <h3>Auteur non trouvé</h3>
+    <button mat-button routerLink="/authors">Retour à la liste</button>
+  </div>
+} @else {
+  <div class="author-detail-container fade-in">
+    <button mat-button routerLink="/authors" class="back-button">
+      <mat-icon>arrow_back</mat-icon>
+      <span>Retour</span>
+    </button>
+
+    <div class="author-header">
+      <div class="author-avatar-large">
+        <mat-icon>person</mat-icon>
+      </div>
+      <div class="author-info">
+        <h1>{{ author().name }}</h1>
+        @if (author().birthdate) {
+          <p class="birthdate">
+            <mat-icon>calendar_today</mat-icon>
+            Né le {{ author().birthdate | date:'dd MMMM yyyy' }}
+          </p>
+        }
+        @if (isLibrarian) {
+          <div class="author-actions">
+            <button mat-raised-button color="primary" (click)="openEditDialog()">
+              <mat-icon>edit</mat-icon>
+              <span>Modifier</span>
+            </button>
+            <button mat-raised-button color="warn" (click)="deleteAuthor()">
+              <mat-icon>delete</mat-icon>
+              <span>Supprimer</span>
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (author().bio) {
+      <mat-card class="bio-card modern-card">
+        <mat-card-header>
+          <mat-card-title>Biographie</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="bio-text">{{ author().bio }}</p>
+        </mat-card-content>
+      </mat-card>
+    }
+
+    @if (books().length > 0) {
+      <div class="books-section">
+        <h2>Livres de cet auteur ({{ books().length }})</h2>
+        <div class="books-grid">
+          @for (book of books(); track book.id) {
+            <mat-card class="book-card modern-card" [routerLink]="['/books', book.id]">
+              <mat-card-header>
+                <mat-card-title>{{ book.title }}</mat-card-title>
+                <mat-card-subtitle>ISBN: {{ book.isbn }}</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="book-status">
+                  <span class="status-badge" [ngClass]="{
+                    'status-available': book.status === 'AVAILABLE',
+                    'status-borrowed': book.status === 'BORROWED',
+                    'status-lost': book.status === 'LOST'
+                  }">
+                    {{ book.status === 'AVAILABLE' ? 'Disponible' : book.status === 'BORROWED' ? 'Emprunté' : 'Perdu' }}
+                  </span>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <mat-icon>book</mat-icon>
+        <h3>Aucun livre trouvé</h3>
+        <p>Cet auteur n'a pas encore de livres dans la bibliothèque</p>
+      </div>
+    }
+  </div>
+}
