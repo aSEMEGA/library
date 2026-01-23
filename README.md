@@ -119,7 +119,6 @@ Le frontend sera accessible sur `http://localhost:4200`
 - Signals pour la gestion d'état
 - SCSS pour le styling
 - Angular Material pour l'UI
-- DateAdapter personnalisé pour le format français (JJ/MM/AAAA)
 
 #### ✅ Fonctionnalités
 - **Authentification** : Login/Register avec gestion des rôles
@@ -229,7 +228,7 @@ Le frontend sera accessible sur `http://localhost:4200`
 ### Backend
 - Laravel 11
 - Laravel Sanctum (Authentification par tokens)
-- MySQL/PostgreSQL
+- MySQL
 - Eloquent ORM
 - Carbon (gestion des dates)
 
@@ -327,19 +326,6 @@ frontend/src/app/
 - Statistiques personnelles pour Member
 - Affichage conditionnel selon le rôle
 
-## 🧪 Tests
-
-### Backend
-```bash
-cd library-backend
-php artisan test
-```
-
-### Frontend
-```bash
-cd frontend
-ng test
-```
 
 ## 📦 Déploiement
 
