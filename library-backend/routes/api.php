@@ -4,6 +4,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\BorrowRecordController;
+use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,7 +23,8 @@ Route::prefix('v1')->group(function () use ($sanctumAUTH, $mustBeAdminOrLibraria
         Route::put('/{book}', [BookController::class, 'update'])->middleware($sanctumAUTH, $mustBeAdminOrLibrarian);
         Route::delete('/{book}', [BookController::class, 'destroy'])->middleware($sanctumAUTH, $mustBeAdmin);
         Route::post('/{book}/borrow', [BookController::class, 'borrowBook'])->middleware($sanctumAUTH, $mustBeMember);
-        Route::post('/{book}/return', [BookController::class, 'returnBook'])->middleware($sanctumAUTH, $mustBeMember);
+        // Retour : accessible aux membres (retour perso) et aux admins/bibliothécaires (gestion via menu Emprunts)
+        Route::post('/{book}/return', [BookController::class, 'returnBook'])->middleware($sanctumAUTH, $mustBeAdminOrLibrarian . '|' . $mustBeMember);
     });
 
     Route::prefix('authors')->middleware('throttle:api')->group(function () use ($sanctumAUTH, $mustBeAdminOrLibrarian, $mustBeAdmin) {
@@ -34,6 +36,7 @@ Route::prefix('v1')->group(function () use ($sanctumAUTH, $mustBeAdminOrLibraria
     });
 
     Route::prefix('users')->middleware('throttle:api')->group(function () use ($sanctumAUTH, $mustBeAdmin, $mustBeAdminOrMember) {
+        Route::get('/profile', [UserController::class, 'profile'])->middleware($sanctumAUTH);
         Route::get('/', [UserController::class, 'index'])->middleware($sanctumAUTH, $mustBeAdmin);
         Route::get('/{user}', [UserController::class, 'show'])->middleware($sanctumAUTH, $mustBeAdmin);
         Route::post('/', [UserController::class, 'store']);
@@ -45,8 +48,19 @@ Route::prefix('v1')->group(function () use ($sanctumAUTH, $mustBeAdminOrLibraria
     Route::post('/register', [UserController::class, 'store'])->middleware('throttle:api');
     Route::post('/create-librarian', [UserController::class, 'createLibrarian'])->middleware($sanctumAUTH, $mustBeAdmin);
 
-    Route::prefix('borrow-records')->middleware('throttle:api')->group(function () use ($sanctumAUTH, $mustBeAdminOrLibrarian) {
+    Route::prefix('borrow-records')->middleware('throttle:api')->group(function () use ($sanctumAUTH, $mustBeAdminOrLibrarian, $mustBeMember) {
+        // Route pour l'historique personnel (doit être avant /{borrowRecord})
+        Route::get('/my-history', [BorrowRecordController::class, 'myHistory'])->middleware($sanctumAUTH, $mustBeMember);
         Route::get('/', [BorrowRecordController::class, 'index'])->middleware($sanctumAUTH, $mustBeAdminOrLibrarian);
         Route::get('/{borrowRecord}', [BorrowRecordController::class, 'show'])->middleware($sanctumAUTH, $mustBeAdminOrLibrarian);
+        Route::post('/{borrowRecord}/return', [BorrowRecordController::class, 'returnBook'])->middleware($sanctumAUTH, $mustBeAdminOrLibrarian);
+    });
+
+    Route::prefix('statistics')->middleware('throttle:api')->group(function () use ($sanctumAUTH, $mustBeAdminOrLibrarian) {
+        Route::get('/general', [StatisticsController::class, 'general'])->middleware($sanctumAUTH);
+        Route::get('/most-borrowed', [StatisticsController::class, 'mostBorrowed'])->middleware($sanctumAUTH);
+        Route::get('/overdue-loans', [StatisticsController::class, 'overdueLoans'])->middleware($sanctumAUTH);
+        Route::get('/by-genre', [StatisticsController::class, 'byGenre'])->middleware($sanctumAUTH, $mustBeAdminOrLibrarian);
+        Route::get('/top-borrowers', [StatisticsController::class, 'topBorrowers'])->middleware($sanctumAUTH, $mustBeAdminOrLibrarian);
     });
 });

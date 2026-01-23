@@ -64,7 +64,12 @@ export class AuthorFormComponent implements OnInit {
       const authorData = {
         name: formValue.name,
         bio: formValue.bio,
-        birthdate: formValue.birthdate ? formValue.birthdate.toISOString() : null
+        // Le backend attend une date valide; on envoie au format AAAA-MM-JJ
+        birthdate: formValue.birthdate
+          ? (formValue.birthdate instanceof Date
+              ? formValue.birthdate.toISOString().split('T')[0]
+              : formValue.birthdate)
+          : null
       };
 
       const operation = this.isEdit

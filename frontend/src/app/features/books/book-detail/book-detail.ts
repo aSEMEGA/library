@@ -37,16 +37,16 @@ export class BookDetail implements OnInit {
 
   book = signal<any>(null);
   isLoading = signal(true);
-
-  get isLibrarian() {
-    return this.authService.isLibrarian();
-  }
-
-  get isMember() {
-    return this.authService.isMember();
-  }
+  isMember = signal(false);
+  isLibrarian = signal(false);
 
   ngOnInit() {
+    // Initialiser les signaux de rôle
+    this.isMember.set(this.authService.isMember());
+    this.isLibrarian.set(this.authService.isLibrarian());
+    
+    console.log('Component initialized - isMember:', this.isMember(), 'User role:', this.authService.currentUser()?.role);
+    
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.loadBook(+id);
@@ -57,10 +57,17 @@ export class BookDetail implements OnInit {
     this.isLoading.set(true);
     this.bookService.getBook(id).subscribe({
       next: (book) => {
+        console.log('Book loaded:', book);
+        console.log('Is Member:', this.isMember());
+        console.log('Book status:', book?.status);
+        console.log('Available stock:', book?.available_stock);
         this.book.set(book);
         this.isLoading.set(false);
       },
-      error: () => this.isLoading.set(false)
+      error: (err) => {
+        console.error('Error loading book:', err);
+        this.isLoading.set(false);
+      }
     });
   }
 

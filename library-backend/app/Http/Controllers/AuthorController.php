@@ -34,6 +34,7 @@ class AuthorController extends Controller
      */
     public function show(Author $author)
     {
+        $author->load('books');
         return respondSuccess("Author", $author);
     }
 

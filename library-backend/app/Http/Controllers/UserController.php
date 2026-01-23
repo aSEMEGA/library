@@ -101,4 +101,38 @@ class UserController extends Controller
 
         return respondSuccess("User successfully created", $user, 201);
     }
+
+    /**
+     * Get the authenticated user's profile
+     */
+    public function profile()
+    {
+        $user = Auth::user();
+        
+        // Charger les pénalités de l'utilisateur
+        $penalties = \App\Models\BorrowRecord::where('user_id', $user->id)
+            ->whereNotNull('returned_at')
+            ->with('book')
+            ->get()
+            ->filter(function ($record) {
+                // Filtrer seulement les emprunts retournés en retard
+                return \Carbon\Carbon::parse($record->returned_at)->gt(\Carbon\Carbon::parse($record->due_at));
+            })
+            ->map(function ($record) {
+                $daysOverdue = \Carbon\Carbon::parse($record->due_at)->diffInDays(\Carbon\Carbon::parse($record->returned_at), false);
+                return [
+                    'id' => $record->id,
+                    'book' => $record->book,
+                    'days_overdue' => max(0, $daysOverdue),
+                    'penalty_amount' => max(0, $daysOverdue) * 0.50, // 0.50€ par jour
+                    'paid' => false, // À implémenter si nécessaire
+                ];
+            })
+            ->values();
+
+        return respondSuccess("User profile", [
+            'user' => $user,
+            'penalties' => $penalties,
+        ]);
+    }
 }

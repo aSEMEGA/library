@@ -70,12 +70,37 @@ export class BookList implements OnInit {
 
   loadBooks() {
     this.isLoading.set(true);
+    const formValue = this.searchForm.value;
+
+    const hasSearch =
+      !!formValue.q ||
+      !!formValue.title ||
+      !!formValue.author ||
+      !!formValue.genre ||
+      !!formValue.availability;
+
+    if (!hasSearch) {
+      // Chargement par défaut sans recherche : /books
+      this.bookService.getBooks(this.currentPage() + 1, this.pageSize()).subscribe({
+        next: (response) => {
+          // response est déjà l'objet paginé (response.data du service)
+          this.books.set(response?.data || []);
+          this.totalItems.set(response?.total || 0);
+          this.isLoading.set(false);
+        },
+        error: (err) => {
+          console.error('Erreur lors du chargement des livres:', err);
+          this.isLoading.set(false);
+        }
+      });
+      return;
+    }
+
     const params: any = {
       page: this.currentPage() + 1,
       perPage: this.pageSize()
     };
 
-    const formValue = this.searchForm.value;
     if (formValue.q) {
       params.q = formValue.q;
     } else {

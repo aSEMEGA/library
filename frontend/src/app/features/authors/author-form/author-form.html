@@ -22,6 +22,7 @@
 
       <mat-form-field appearance="outline" class="modern-input">
         <mat-label>Date de naissance</mat-label>
+        <!-- On laisse Angular Material gérer le format de date, sans type=\"date\" natif -->
         <input matInput [matDatepicker]="picker" formControlName="birthdate" required>
         <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
         <mat-datepicker #picker></mat-datepicker>

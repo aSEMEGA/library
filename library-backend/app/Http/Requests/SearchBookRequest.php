@@ -22,7 +22,15 @@ class SearchBookRequest extends FormRequest
     public function rules(): array
     {
         return [
-            "q" => ["required", "string"],
+            // Au moins un critère de recherche doit être fourni parmi q, title, author, genre, isbn
+            "q" => ["sometimes", "string", "required_without_all:title,author,genre,isbn"],
+            "title" => ["sometimes", "string"],
+            "author" => ["sometimes"], // peut être un id numérique ou un nom
+            "genre" => ["sometimes", "string"],
+            "isbn" => ["sometimes", "string"],
+            "availability" => ["sometimes", "string"],
+            "page" => ["sometimes", "integer"],
+            "perPage" => ["sometimes", "integer"],
         ];
     }
 }

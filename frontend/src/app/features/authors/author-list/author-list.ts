@@ -50,11 +50,15 @@ export class AuthorList implements OnInit {
     this.isLoading.set(true);
     this.authorService.getAuthors(this.currentPage() + 1, this.pageSize()).subscribe({
       next: (response) => {
+        // response est déjà l'objet paginé (response.data du service)
         this.authors.set(response?.data || []);
         this.totalItems.set(response?.total || 0);
         this.isLoading.set(false);
       },
-      error: () => this.isLoading.set(false)
+      error: (err) => {
+        console.error('Erreur lors du chargement des auteurs:', err);
+        this.isLoading.set(false);
+      }
     });
   }
 
