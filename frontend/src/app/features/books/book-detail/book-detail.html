@@ -33,19 +33,21 @@
           <span>{{ book().author?.name || 'Auteur inconnu' }}</span>
         </a>
         <div class="book-actions">
-          @if (isMember && book().available_stock > 0 && book().status === 'AVAILABLE') {
-            <button mat-raised-button color="primary" (click)="borrowBook()" class="btn-modern">
-              <mat-icon>book</mat-icon>
-              <span>Emprunter ce livre</span>
-            </button>
+          @if (isMember()) {
+            @if (book().status === 'AVAILABLE') {
+              <button mat-raised-button color="primary" (click)="borrowBook()" class="btn-modern">
+                <mat-icon>book</mat-icon>
+                <span>Emprunter ce livre</span>
+              </button>
+            }
+            @if (book().status === 'BORROWED' && book().available_stock === 0) {
+              <button mat-raised-button color="accent" (click)="reserveBook()" class="btn-modern">
+                <mat-icon>bookmark</mat-icon>
+                <span>Réserver</span>
+              </button>
+            }
           }
-          @if (isMember && book().status === 'BORROWED' && book().available_stock === 0) {
-            <button mat-raised-button color="accent" (click)="reserveBook()" class="btn-modern">
-              <mat-icon>bookmark</mat-icon>
-              <span>Réserver</span>
-            </button>
-          }
-          @if (isLibrarian) {
+          @if (isLibrarian()) {
             <button mat-raised-button color="primary" (click)="openEditDialog()" class="btn-modern">
               <mat-icon>edit</mat-icon>
               <span>Modifier</span>

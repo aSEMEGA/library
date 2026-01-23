@@ -20,8 +20,8 @@
                 <mat-icon>menu_book</mat-icon>
               </div>
               <div class="stat-details">
-                <h3>{{ stats().total_books }}</h3>
-                <p>Livres au catalogue</p>
+                <h3>{{ isLibrarian ? stats().total_books : stats().total_loans }}</h3>
+                <p>{{ isLibrarian ? 'Livres au catalogue' : 'Total emprunts' }}</p>
               </div>
             </div>
           </mat-card-content>
@@ -34,8 +34,8 @@
                 <mat-icon>check_circle</mat-icon>
               </div>
               <div class="stat-details">
-                <h3>{{ stats().total_available_books }}</h3>
-                <p>Livres disponibles</p>
+                <h3>{{ isLibrarian ? stats().total_available_books : stats().returned_loans }}</h3>
+                <p>{{ isLibrarian ? 'Livres disponibles' : 'Emprunts retournés' }}</p>
               </div>
             </div>
           </mat-card-content>
@@ -71,75 +71,114 @@
       </div>
     }
 
-    <div class="dashboard-sections">
-      <mat-card class="section-card modern-card">
-        <mat-card-header>
-          <mat-card-title>
-            <mat-icon>trending_up</mat-icon>
-            Livres les plus empruntés
-          </mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          @if (mostBorrowed().length > 0) {
-            <div class="popular-books">
-              @for (book of mostBorrowed(); track book.id) {
-                <div class="popular-book-item" [routerLink]="['/books', book.id]">
-                  <div class="book-rank">{{ $index + 1 }}</div>
-                  <div class="book-info">
-                    <h4>{{ book.title }}</h4>
-                    <p>{{ book.author?.name }}</p>
-                  </div>
-                  <div class="book-stats">
-                    <mat-icon>book</mat-icon>
-                    <span>{{ book.borrow_records_count }} emprunts</span>
-                  </div>
-                </div>
-              }
-            </div>
-          } @else {
-            <div class="empty-section">
-              <mat-icon>book</mat-icon>
-              <p>Aucun livre emprunté pour le moment</p>
-            </div>
-          }
-        </mat-card-content>
-      </mat-card>
-
-      <mat-card class="section-card modern-card">
-        <mat-card-header>
-          <mat-card-title>
-            <mat-icon>warning</mat-icon>
-            Emprunts en retard
-          </mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          @if (overdueLoans().length > 0) {
-            <div class="overdue-loans">
-              @for (loan of overdueLoans(); track loan.id) {
-                <div class="overdue-loan-item">
-                  <div class="loan-book-info">
-                    <mat-icon class="book-icon">menu_book</mat-icon>
-                    <div>
-                      <h4>{{ loan.book?.title }}</h4>
-                      <p>Emprunté par: <strong>{{ loan.user?.name }}</strong></p>
+    @if (isLibrarian) {
+      <div class="dashboard-sections">
+        <mat-card class="section-card modern-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>trending_up</mat-icon>
+              Livres les plus empruntés
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            @if (mostBorrowed().length > 0) {
+              <div class="popular-books">
+                @for (book of mostBorrowed(); track book.id) {
+                  <div class="popular-book-item" [routerLink]="['/books', book.id]">
+                    <div class="book-rank">{{ $index + 1 }}</div>
+                    <div class="book-info">
+                      <h4>{{ book.title }}</h4>
+                      <p>{{ book.author?.name }}</p>
+                    </div>
+                    <div class="book-stats">
+                      <mat-icon>book</mat-icon>
+                      <span>{{ book.borrow_records_count }} emprunts</span>
                     </div>
                   </div>
-                  <div class="loan-overdue-info">
-                    <span class="overdue-badge">{{ loan.days_overdue }} jours</span>
-                    <p class="overdue-date">Échéance: {{ loan.due_at | date:'dd/MM/yyyy' }}</p>
+                }
+              </div>
+            } @else {
+              <div class="empty-section">
+                <mat-icon>book</mat-icon>
+                <p>Aucun livre emprunté pour le moment</p>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="section-card modern-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>warning</mat-icon>
+              Emprunts en retard
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            @if (overdueLoans().length > 0) {
+              <div class="overdue-loans">
+                @for (loan of overdueLoans(); track loan.id) {
+                  <div class="overdue-loan-item">
+                    <div class="loan-book-info">
+                      <mat-icon class="book-icon">menu_book</mat-icon>
+                      <div>
+                        <h4>{{ loan.book?.title }}</h4>
+                        <p>Emprunté par: <strong>{{ loan.user?.name }}</strong></p>
+                      </div>
+                    </div>
+                    <div class="loan-overdue-info">
+                      <span class="overdue-badge">{{ loan.days_overdue }} jours</span>
+                      <p class="overdue-date">Échéance: {{ loan.due_at | date:'dd/MM/yyyy' }}</p>
+                    </div>
                   </div>
-                </div>
-              }
-            </div>
-          } @else {
-            <div class="empty-section">
-              <mat-icon>check_circle</mat-icon>
-              <p>Aucun emprunt en retard</p>
-            </div>
-          }
-        </mat-card-content>
-      </mat-card>
-    </div>
+                }
+              </div>
+            } @else {
+              <div class="empty-section">
+                <mat-icon>check_circle</mat-icon>
+                <p>Aucun emprunt en retard</p>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      </div>
+    } @else {
+      <div class="dashboard-sections">
+        <mat-card class="section-card modern-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>warning</mat-icon>
+              Mes emprunts en retard
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            @if (overdueLoans().length > 0) {
+              <div class="overdue-loans">
+                @for (loan of overdueLoans(); track loan.id) {
+                  <div class="overdue-loan-item">
+                    <div class="loan-book-info">
+                      <mat-icon class="book-icon">menu_book</mat-icon>
+                      <div>
+                        <h4>{{ loan.book?.title }}</h4>
+                        <p>{{ loan.book?.author?.name }}</p>
+                      </div>
+                    </div>
+                    <div class="loan-overdue-info">
+                      <span class="overdue-badge">{{ loan.days_overdue }} jours</span>
+                      <p class="overdue-date">Échéance: {{ loan.due_at | date:'dd/MM/yyyy' }}</p>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="empty-section">
+                <mat-icon>check_circle</mat-icon>
+                <p>Aucun emprunt en retard</p>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      </div>
+    }
 
     <div class="quick-actions">
       <h2>Actions rapides</h2>

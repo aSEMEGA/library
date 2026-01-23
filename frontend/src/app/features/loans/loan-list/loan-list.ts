@@ -9,7 +9,6 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTabsModule } from '@angular/material/tabs';
 import { LoanService } from '../../../core/services/loan.service';
-import { BookService } from '../../../core/services/book.service';
 
 @Component({
   selector: 'app-loan-list',
@@ -29,7 +28,6 @@ import { BookService } from '../../../core/services/book.service';
 })
 export class LoanList implements OnInit {
   private loanService = inject(LoanService);
-  private bookService = inject(BookService);
 
   activeLoans = signal<any[]>([]);
   returnedLoans = signal<any[]>([]);
@@ -76,14 +74,27 @@ export class LoanList implements OnInit {
 
   returnLoan(loan: any) {
     if (confirm('Confirmer le retour de ce livre ?')) {
-      const bookId = loan.book_id || loan.book?.id;
-      if (bookId) {
-        this.bookService.returnBook(bookId).subscribe({
-          next: () => {
-            this.loadLoans('active');
-          }
-        });
+      // Utiliser directement l'ID du BorrowRecord plutôt que de passer par le livre
+      const borrowRecordId = loan.id;
+      
+      if (!borrowRecordId) {
+        alert('Impossible de récupérer l\'ID de l\'emprunt. Veuillez réessayer.');
+        console.error('BorrowRecord ID not found in loan object:', loan);
+        return;
       }
+
+      this.loanService.returnLoan(borrowRecordId).subscribe({
+        next: () => {
+          // Recharger les emprunts actifs et retournés pour mettre à jour les deux onglets
+          this.loadLoans('active');
+          this.loadLoans('returned');
+        },
+        error: (err) => {
+          console.error('Erreur lors du retour du livre :', err);
+          const errorMessage = err?.error?.message || 'Erreur lors du retour du livre';
+          alert(errorMessage);
+        }
+      });
     }
   }
 }

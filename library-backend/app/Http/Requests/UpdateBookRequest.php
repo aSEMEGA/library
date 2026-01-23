@@ -23,12 +23,19 @@ class UpdateBookRequest extends FormRequest
      */
     public function rules(): array
     {
+        // Récupérer l'ID du livre depuis la route (peut être un modèle ou un ID)
+        $book = $this->route('book');
+        $bookId = is_object($book) ? $book->id : $book;
+        
         return [
             "title" => ["sometimes", "required", "string"],
-            "isbn" => ["sometimes", "required", "string", "unique:books"],
+            "isbn" => ["sometimes", "required", "string", Rule::unique('books')->ignore($bookId)],
             "published_date" => ["sometimes", "required", "date"],
-            "author_id" => ["sometimes", "required", "string", "exists:authors.id"],
-            "status" => ["sometimes", "required", Rule::in(BookStatus::all())]
+            "author_id" => ["sometimes", "required", "integer", "exists:authors,id"],
+            "status" => ["sometimes", "required", Rule::in(BookStatus::all())],
+            "genre" => ["sometimes", "nullable", "string"],
+            "total_stock" => ["sometimes", "required", "integer", "min:1"],
+            "available_stock" => ["sometimes", "required", "integer", "min:0"]
         ];
     }
 }

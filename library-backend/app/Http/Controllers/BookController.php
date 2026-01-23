@@ -21,7 +21,7 @@ class BookController extends Controller
     public function index()
     {
         $limit = request()->limit ?? 15;
-        $books = Book::paginate($limit);
+        $books = Book::with('author')->paginate($limit);
 
         return respondSuccess("Books", $books);
     }
@@ -34,7 +34,18 @@ class BookController extends Controller
         $author = Author::find($request->author_id);
         if (!$author) return respondError("Author does not exist", 404);
 
-        $book = Book::create($request->all());
+        $payload = $request->only([
+            'title',
+            'isbn',
+            'published_date',
+            'author_id',
+            'status',
+            'genre',
+            'total_stock',
+            'available_stock',
+        ]);
+
+        $book = Book::create($payload)->load('author');
         return respondSuccess("Book created Successfully", $book, 201);
     }
 
@@ -43,6 +54,7 @@ class BookController extends Controller
      */
     public function show(Book $book)
     {
+        $book->load('author');
         return respondSuccess("Book", $book);
     }
 
@@ -56,7 +68,19 @@ class BookController extends Controller
             if (!$author) return respondError("Author does not exist", 404);
         }
 
-        $book->update($request->all());
+        $payload = $request->only([
+            'title',
+            'isbn',
+            'published_date',
+            'author_id',
+            'status',
+            'genre',
+            'total_stock',
+            'available_stock',
+        ]);
+
+        $book->update($payload);
+        $book->load('author');
         return respondSuccess("Book updated Successfully", $book);
     }
 
@@ -74,7 +98,7 @@ class BookController extends Controller
      */
     public function borrowBook(Book $book, BorrowBookRequest $request)
     {
-        if ($book->status === BookStatus::AVAILABLE) {
+        if ($book->status === BookStatus::AVAILABLE && $book->available_stock > 0) {
             $borrowRecord = new BorrowRecord();
             $borrowRecord->user_id = auth()->user()->id;
             $borrowRecord->book_id = $book->id;
@@ -82,6 +106,8 @@ class BookController extends Controller
             $borrowRecord->due_at = Carbon::parse($request->due_date);
             $borrowRecord->save();
             $book->borrowMe();
+            // Recharger le livre avec ses relations pour retourner les données à jour
+            $book->load('author');
             return respondSuccess("Book status updated successfully", $book);
         }
         return respondError("Book is unavailable", 403);
@@ -92,21 +118,42 @@ class BookController extends Controller
      */
     public function returnBook(Book $book)
     {
-        if ($book->status === BookStatus::BORROWED) {
+        $user = auth()->user();
+
+        // Si c'est un membre, il ne peut retourner que ses propres emprunts
+        if ($user->role === \App\Enums\UserRole::MEMBER) {
+            // Pour les membres, on vérifie le statut ET que c'est leur emprunt
+            if ($book->status !== BookStatus::BORROWED) {
+                return respondError("This book hasn't been borrowed", 400);
+            }
+
             $borrowRecord = BorrowRecord::where([
-                'user_id' => auth()->user()->id,
+                'user_id' => $user->id,
                 'book_id' => $book->id
-            ])->first();
+            ])->whereNull('returned_at')->first();
+
             if (!$borrowRecord) {
                 return respondError("You didn't borrow this book", 403);
             }
-            $borrowRecord->returned_at = Carbon::now();
-            $borrowRecord->save();
-            $book->returnMe();
+        } else {
+            // Si c'est un admin ou bibliothécaire, on cherche d'abord le BorrowRecord actif
+            // On permet le retour même si le statut du livre n'est pas BORROWED (pour corriger les incohérences)
+            $borrowRecord = BorrowRecord::where([
+                'book_id' => $book->id,
+            ])->whereNull('returned_at')->first();
 
-            return respondSuccess("Book status updated successfully", $book);
+            if (!$borrowRecord) {
+                return respondError("No active borrow record found for this book", 404);
+            }
         }
-        return respondError("This book hasn't been borrowed", 400);
+
+        $borrowRecord->returned_at = Carbon::now();
+        $borrowRecord->save();
+        $book->returnMe();
+        // Recharger le livre avec ses relations pour retourner les données à jour
+        $book->load('author');
+
+        return respondSuccess("Book status updated successfully", $book);
     }
 
 
@@ -114,6 +161,28 @@ class BookController extends Controller
     {
         $page = $request->page ?? 1;
         $perPage = $request->perPage ?? 15;
+        // Filtre par auteur si le paramètre 'author' est présent
+        if ($request->author) {
+            $query = Book::with('author');
+            if (is_numeric($request->author)) {
+                // Recherche par ID d'auteur (cas fiche auteur)
+                $query->where('author_id', $request->author);
+            } else {
+                // Recherche par nom d'auteur (cas formulaire de recherche avancée)
+                $query->whereHas('author', function ($q) use ($request) {
+                    $q->where('name', 'like', '%' . $request->author . '%');
+                });
+            }
+
+            $books = $query->paginate($perPage, ['*'], 'page', $page);
+
+            if (!$books || $books->isEmpty()) {
+                return respondError('No books found matching your search criteria.', 404);
+            }
+
+            return respondSuccess("Query results for author", $books);
+        }
+
         $resultsTitle = Book::whereRaw('LOWER(title) LIKE ?', ['%' . strtolower($request->q) . '%'])->get();
 
 

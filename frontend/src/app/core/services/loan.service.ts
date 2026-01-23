@@ -53,4 +53,10 @@ export class LoanService {
       map(response => response.data)
     );
   }
+
+  returnLoan(borrowRecordId: number): Observable<any> {
+    return this.apiService.post(`/borrow-records/${borrowRecordId}/return`, {}).pipe(
+      map(response => response.data)
+    );
+  }
 }

@@ -86,11 +86,17 @@ export class BookFormComponent implements OnInit {
       const bookData = {
         title: formValue.title,
         isbn: formValue.isbn,
-        published_date: formValue.published_date ? formValue.published_date.toISOString() : null,
-        author_id: formValue.author_id,
-        genre: formValue.genre,
-        total_stock: formValue.total_stock,
-        available_stock: formValue.available_stock
+        // Le backend attend une date au format AAAA-MM-JJ
+        published_date: formValue.published_date
+          ? (formValue.published_date instanceof Date
+              ? formValue.published_date.toISOString().split('T')[0]
+              : formValue.published_date)
+          : undefined,
+        // S'assurer que author_id est un nombre (undefined si absent pour TypeScript)
+        author_id: formValue.author_id ? parseInt(formValue.author_id, 10) : undefined,
+        genre: formValue.genre || undefined,
+        total_stock: parseInt(formValue.total_stock, 10),
+        available_stock: parseInt(formValue.available_stock, 10)
       };
 
       const operation = this.isEdit
@@ -101,7 +107,11 @@ export class BookFormComponent implements OnInit {
         next: () => {
           this.dialogRef.close(true);
         },
-        error: () => {
+        error: (err) => {
+          console.error('Erreur lors de la création/mise à jour du livre :', err);
+          console.error('Données envoyées :', bookData);
+          const errorMessage = err?.error?.message || 'Erreur lors de la mise à jour du livre';
+          alert(errorMessage);
           this.isLoading = false;
         }
       });

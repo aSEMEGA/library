@@ -31,6 +31,10 @@ export class Dashboard implements OnInit {
     return this.authService.isLibrarian();
   }
 
+  get isMember() {
+    return this.authService.isMember();
+  }
+
   stats = signal<any>(null);
   mostBorrowed = signal<any[]>([]);
   overdueLoans = signal<any[]>([]);

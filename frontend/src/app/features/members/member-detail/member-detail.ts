@@ -55,6 +55,7 @@ export class MemberDetail implements OnInit {
     this.isLoading.set(true);
     this.memberService.getProfile().subscribe({
       next: (data) => {
+        console.log('Profile data:', data);
         this.member.set(data?.user || data || null);
         if (data?.penalties) {
           this.penalties.set(data.penalties);
@@ -62,7 +63,10 @@ export class MemberDetail implements OnInit {
         this.loadBorrowHistory();
         this.isLoading.set(false);
       },
-      error: () => this.isLoading.set(false)
+      error: (err) => {
+        console.error('Erreur lors du chargement du profil:', err);
+        this.isLoading.set(false);
+      }
     });
   }
 
