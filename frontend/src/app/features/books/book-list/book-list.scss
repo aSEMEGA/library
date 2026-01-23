@@ -2,6 +2,10 @@
   padding: 2rem;
   max-width: 1400px;
   margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .page-header {
@@ -69,6 +73,9 @@
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 1.5rem;
   margin-bottom: 2rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .book-card {
@@ -212,20 +219,43 @@
 @media (max-width: 768px) {
   .book-list-container {
     padding: 1rem;
+    width: 100%;
+    max-width: 100%;
   }
 
   .books-grid {
     grid-template-columns: 1fr;
+    gap: 1rem;
   }
 
   .page-header {
     flex-direction: column;
     align-items: flex-start;
+    
+    h1 {
+      font-size: 2rem;
+    }
   }
 
   .search-form {
+    .search-main {
+      flex-direction: column;
+    }
+    
     .search-filters {
       grid-template-columns: 1fr;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .book-list-container {
+    padding: 0.75rem;
+  }
+
+  .page-header {
+    h1 {
+      font-size: 1.75rem;
     }
   }
 }
